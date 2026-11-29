@@ -1,0 +1,414 @@
+// Real Estate & Construction Platform - Prisma Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  phone        String?
+  name         String
+  password     String
+  role         Role     @default(VISITOR)
+  avatar       String?
+  address      String?
+  permissions  String   @default("[]")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders       Order[]
+  quoteRequests QuoteRequest[]
+  projects     Project[]
+  engineerReports EngineerReport[]
+  payments     Payment[]
+  messages     Message[]
+  activityLogs ActivityLog[]
+  uploads      FileUpload[]
+  reviews      Review[]
+  siteVisits   SiteVisit[]
+  dealerAssignments DealerAssignment[]
+  dealerSales  DealerSale[]
+}
+
+enum Role {
+  VISITOR
+  CUSTOMER
+  CLIENT
+  ENGINEER
+  ADMIN
+  DEALER
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  brand       String?
+  grade       String?
+  unit        String
+  unitPrice   Float
+  oldPrice    Float?
+  stock       Int      @default(0)
+  images      String   @default("[]")
+  videos      String   @default("[]")
+  rating      Float    @default(0)
+  ratingCount Int      @default(0)
+  sold        Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems  OrderItem[]
+  reviews     Review[]
+  logs        MaterialLog[]
+  dealerAssignments DealerAssignment[]
+  dealerSaleItems DealerSaleItem[]
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  subtotal      Float
+  deliveryCharge Float
+  total         Float
+  status        OrderStatus @default(PENDING)
+  deliveryAddress String
+  deliveryNote  String?
+  vehicleType   String?
+  paymentMethod String      @default("COD")
+  paymentStatus PaymentStatus @default(UNPAID)
+  projectId     String?
+  project       Project?    @relation(fields: [projectId], references: [id])
+  payment       Payment?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product @relation(fields: [productId], references: [id])
+  quantity   Float
+  unitPrice  Float
+  total      Float
+}
+
+model QuoteRequest {
+  id            String      @id @default(cuid())
+  requestNumber String      @unique
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  location      String
+  plotSize      String
+  buildingType  String
+  floors        Int         @default(1)
+  budget        String?
+  qualityGrade  String      @default("STANDARD")
+  notes         String?
+  status        QuoteStatus @default(REQUESTED)
+  quotedAmount  Float?
+  visit         SiteVisit?
+  projectId     String?
+  project       Project?    @relation(fields: [projectId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+enum QuoteStatus {
+  REQUESTED
+  QUOTE_SENT
+  CLIENT_CONFIRMED
+  VISIT_SCHEDULED
+  VISIT_DONE
+  ESTIMATE_FINALIZED
+  PROJECT_STARTED
+  CANCELLED
+}
+
+model SiteVisit {
+  id            String   @id @default(cuid())
+  visitCode     String   @unique
+  quoteRequestId String? @unique
+  quoteRequest  QuoteRequest? @relation(fields: [quoteRequestId], references: [id])
+  clientName    String
+  clientPhone   String
+  clientEmail   String?
+  location      String
+  plotSize      String?
+  buildingType  String?
+  scheduledDate DateTime
+  engineerId    String?
+  engineer      User?    @relation(fields: [engineerId], references: [id])
+  vehicleType   String?
+  vehicleFare   Float    @default(0)
+  farePaidBy    String   @default("CLIENT")
+  status        String   @default("SCHEDULED")
+  checklistJson String   @default("{}")
+  measurements  String?
+  soilCondition String?
+  roadAccess    String?
+  utilities     String?
+  boundaryNotes String?
+  report        String?
+  mediaJson     String   @default("[]")
+  completedAt   DateTime?
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Project {
+  id            String   @id @default(cuid())
+  projectCode   String   @unique
+  name          String
+  clientId      String
+  client        User     @relation(fields: [clientId], references: [id])
+  buildingType  String
+  area          Float
+  floors        Int      @default(1)
+  qualityGrade  String   @default("STANDARD")
+  location      String
+  totalEstimate Float
+  totalPaid     Float    @default(0)
+  progress      Float    @default(0)
+  startDate     DateTime?
+  expectedEnd   DateTime?
+  actualEnd     DateTime?
+  status        ProjectStatus @default(PLANNING)
+  coverImage    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  stages        ProjectStage[]
+  orders        Order[]
+  quoteRequests QuoteRequest[]
+  payments      Payment[]
+  materialLogs  MaterialLog[]
+  messages      Message[]
+  engineerReports EngineerReport[]
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+model ProjectStage {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  order       Int
+  floor       String?
+  status      StageStatus @default(NOT_STARTED)
+  progress    Float    @default(0)
+  plannedCost Float    @default(0)
+  actualCost  Float    @default(0)
+  plannedStart DateTime?
+  plannedEnd  DateTime?
+  actualStart DateTime?
+  actualEnd   DateTime?
+  notes       String?
+  assignedTo  String?
+  mediaJson   String   @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum StageStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  DONE
+  DELAYED
+}
+
+model EngineerReport {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project? @relation(fields: [projectId], references: [id])
+  engineerId  String
+  engineer    User     @relation(fields: [engineerId], references: [id])
+  stageId     String?
+  title       String
+  content     String
+  progress    Float    @default(0)
+  mediaJson   String   @default("[]")
+  createdAt   DateTime @default(now())
+}
+
+model MaterialLog {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Float
+  unit        String
+  unitCost    Float
+  totalCost   Float
+  type        String   @default("PURCHASED")
+  notes       String?
+  mediaJson   String   @default("[]")
+  createdAt   DateTime @default(now())
+}
+
+model Payment {
+  id          String      @id @default(cuid())
+  paymentNo   String      @unique
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  projectId   String?
+  project     Project?    @relation(fields: [projectId], references: [id])
+  orderId     String?  @unique
+  order       Order?      @relation(fields: [orderId], references: [id])
+  amount      Float
+  type        PaymentType @default(INSTALLMENT)
+  method      String      @default("CASH")
+  status      PaymentStatus @default(PAID)
+  dueDate     DateTime?
+  paidDate    DateTime?
+  notes       String?
+  attachment  String?
+  createdAt   DateTime @default(now())
+}
+
+enum PaymentType {
+  ORDER_PAYMENT
+  INSTALLMENT
+  SITE_VISIT_FARE
+  VEHICLE_FARE
+  DELIVERY_CHARGE
+  MISC_INCOME
+  MISC_EXPENSE
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  senderId   String
+  sender     User     @relation(fields: [senderId], references: [id])
+  text       String
+  createdAt  DateTime @default(now())
+}
+
+model FileUpload {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  filename   String
+  originalName String
+  mimeType   String
+  size       Int
+  url        String
+  category   String   @default("general")
+  createdAt  DateTime @default(now())
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entity     String?
+  entityId   String?
+  detail     String?
+  createdAt  DateTime @default(now())
+}
+
+model DealerAssignment {
+  id          String   @id @default(cuid())
+  dealerId    String
+  dealer      User     @relation(fields: [dealerId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  dealerPrice Float
+  commissionPct Float  @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  @@unique([dealerId, productId])
+}
+
+model DealerSale {
+  id          String   @id @default(cuid())
+  saleNo      String   @unique
+  dealerId    String
+  dealer      User     @relation(fields: [dealerId], references: [id])
+  customerName String
+  customerPhone String?
+  items       DealerSaleItem[]
+  subtotal    Float
+  dealerCost  Float
+  commission  Float
+  total       Float
+  status      String   @default("COMPLETED")
+  paymentMethod String @default("CASH")
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model DealerSaleItem {
+  id          String   @id @default(cuid())
+  saleId      String
+  sale        DealerSale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Float
+  unitPrice   Float
+  dealerCost  Float
+  total       Float
+}
