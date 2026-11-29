@@ -11,17 +11,13 @@ import { Building2, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 const DEMO = [
-  { email: "admin@buildhome.com", role: "Super Admin", perms: "All access", color: "bg-red-500" },
-  { email: "manager@buildhome.com", role: "Sales Manager", perms: "Products, Orders, Quotes", color: "bg-amber-500" },
-  { email: "customer@buildhome.com", role: "Customer", perms: "Orders & invoices", color: "bg-blue-500" },
-  { email: "client@buildhome.com", role: "Project Client", perms: "Project tracking", color: "bg-green-500" },
-  { email: "engineer@buildhome.com", role: "Site Engineer", perms: "Reports & uploads", color: "bg-purple-500" },
-  { email: "dealer@buildhome.com", role: "Dealer/Reseller", perms: "Sell & track commission", color: "bg-teal-500" },
+  { email: "customer@buildhome.com", role: "Customer", perms: "Buy materials & track orders", color: "bg-blue-500" },
+  { email: "client@buildhome.com", role: "Project Client", perms: "Track your construction project", color: "bg-green-500" },
 ]
 
 export function LoginPage() {
   const { setUser, setView } = useApp()
-  const [email, setEmail] = useState("admin@buildhome.com")
+  const [email, setEmail] = useState("customer@buildhome.com")
   const [password, setPassword] = useState("123456")
   const [loading, setLoading] = useState(false)
 
@@ -29,7 +25,7 @@ export function LoginPage() {
     e.preventDefault()
     setLoading(true)
     try {
-      const res = await apiPost("/api/auth/login", { email, password })
+      const res = await apiPost("/api/auth/login", { email, password, loginType: "user" })
       setUser(res.user)
       toast.success(`Welcome back, ${res.user.name}!`)
       setView("dashboard")
