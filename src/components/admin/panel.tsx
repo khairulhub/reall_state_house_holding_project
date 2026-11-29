@@ -12,6 +12,7 @@ import { FinanceSection } from "./finance-section"
 import { ReportsSection } from "./reports-section"
 import { UploadsSection } from "./uploads-section"
 import { SettingsSection } from "./settings-section"
+import { SiteSettingsSection } from "./site-settings-section"
 import { CategoriesSection } from "./categories-section"
 import { SiteVisitsSection } from "./site-visits-section"
 import { DealersSection } from "./dealers-section"
@@ -39,7 +40,7 @@ const SECTION_META: Record<string, { title: string; subtitle: string; perm: stri
   finance: { title: "Accounts & Finance", subtitle: "Track earnings, expenses and dues", perm: "finance" },
   reports: { title: "Reports", subtitle: "Generate business reports", perm: "reports" },
   uploads: { title: "File Uploads", subtitle: "Upload and manage documents and media", perm: "uploads" },
-  settings: { title: "Settings", subtitle: "Configure platform settings", perm: "settings" },
+  settings: { title: "Site Settings", subtitle: "Manage logo, text, contact info, and branding", perm: "settings" },
 }
 
 export function AdminPanel({ user, active, setActive }: AdminPanelProps) {
@@ -62,7 +63,7 @@ export function AdminPanel({ user, active, setActive }: AdminPanelProps) {
           {active === "finance" && <FinanceSection user={user} />}
           {active === "reports" && <ReportsSection />}
           {active === "uploads" && <UploadsSection />}
-          {active === "settings" && <SettingsSection />}
+          {active === "settings" && <SiteSettingsSection />}
         </>
       )}
     </DashboardShell>
