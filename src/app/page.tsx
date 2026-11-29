@@ -7,10 +7,13 @@ import { Navbar } from "@/components/public/navbar"
 import { Footer } from "@/components/public/footer"
 import { LoginPage } from "@/components/public/login-page"
 import { RegisterPage } from "@/components/public/register-page"
+import { AdminLoginPage } from "@/components/public/admin-login-page"
+import { StaffLoginPage } from "@/components/public/staff-login-page"
 import { HomePage } from "@/components/public/home-page"
 import { ShopPage } from "@/components/public/shop-page"
 import { ProductDetailPage } from "@/components/public/product-detail-page"
 import { ProjectsPage } from "@/components/public/projects-page"
+import { ProjectDetailPage } from "@/components/public/project-detail-page"
 import { ServicesPage } from "@/components/public/services-page"
 import { QuotePage } from "@/components/public/quote-page"
 import { EstimatorPage } from "@/components/public/estimator-page"
@@ -33,6 +36,8 @@ export default function Home() {
   }
 
   if (view === "dashboard" && user) { return <DashboardRouter /> }
+  if (view === "admin-login") { return <AdminLoginPage /> }
+  if (view === "staff-login") { return <StaffLoginPage /> }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -42,6 +47,7 @@ export default function Home() {
         {view === "shop" && <ShopPage />}
         {view === "product" && <ProductDetailPage />}
         {view === "projects" && <ProjectsPage />}
+        {view === "project-detail" && <ProjectDetailPage />}
         {view === "services" && <ServicesPage />}
         {view === "quote" && <QuotePage />}
         {view === "estimator" && <EstimatorPage />}

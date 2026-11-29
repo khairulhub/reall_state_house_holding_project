@@ -1,8 +1,9 @@
 import { create } from "zustand"
 
 export type ViewKey =
-  | "home" | "shop" | "product" | "projects" | "services"
-  | "quote" | "estimator" | "contact" | "login" | "register" | "dashboard" | "cart"
+  | "home" | "shop" | "product" | "projects" | "project-detail"
+  | "services" | "quote" | "estimator" | "contact" | "login" | "register"
+  | "dashboard" | "cart" | "admin-login" | "staff-login"
 
 export interface CartItem {
   productId: string
@@ -34,6 +35,8 @@ interface AppState {
   setView: (v: ViewKey) => void
   activeSlug: string
   openProduct: (slug: string) => void
+  activeProjectId: string
+  openProject: (id: string) => void
   cart: CartItem[]
   addToCart: (item: CartItem) => void
   updateQty: (productId: string, qty: number) => void
@@ -54,6 +57,8 @@ export const useApp = create<AppState>((set, get) => ({
   setView: (v) => set({ view: v }),
   activeSlug: "",
   openProduct: (slug) => set({ activeSlug: slug, view: "product" }),
+  activeProjectId: "",
+  openProject: (id) => set({ activeProjectId: id, view: "project-detail" }),
   cart: [],
   addToCart: (item) => {
     const existing = get().cart.find((c) => c.productId === item.productId)
